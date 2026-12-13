@@ -1,0 +1,14 @@
+{
+  "name": "kkutu-wordchain-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node server/master.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.21.0",
+    "pg": "^8.23.1",
+    "socket.io": "^4.8.4"
+  }
+}

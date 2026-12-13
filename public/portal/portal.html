@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>모레미 끄투 - 포탈</title>
+  <link rel="stylesheet" href="/portal/portal.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <a href="#" class="brand">
+      <span class="brand-badge" aria-hidden="true">M</span>
+      <span class="brand-name">모레미끄투</span>
+    </a>
+
+    <!-- 그림판 상단 중앙 순서: 랭킹 / 게임 사양 / 고객지원 -->
+    <nav class="nav-center" aria-label="안내 메뉴">
+      <span class="nav-item nav-disabled" aria-disabled="true">랭킹</span>
+      <a href="#specs-modal" class="nav-item nav-link">게임 사양</a>
+      <span class="nav-item nav-disabled" aria-disabled="true">고객지원</span>
+    </nav>
+
+    <!-- 그림판 상단 우측: 게임시작 / 로그인(또는 닉네임 + 정보 드롭다운) -->
+    <nav class="nav-actions" aria-label="메인 메뉴">
+      <a href="/lobby" class="btn btn-start">
+        <span class="play-icon" aria-hidden="true">▶</span>
+        <span>게임시작</span>
+      </a>
+
+      <a href="#login-modal" class="btn btn-login auth-guest-only">로그인</a>
+
+      <div class="user-menu auth-user-only" tabindex="0">
+        <button type="button" class="btn btn-nickname" aria-haspopup="true" aria-expanded="false">
+          <span class="nickname-text">닉네임 미설정</span>
+          <span class="caret" aria-hidden="true">▾</span>
+        </button>
+
+        <div class="profile-dropdown" role="menu" aria-label="내 프로필 정보">
+          <div class="profile-card">
+            <div class="avatar-frame" aria-hidden="true">
+              <div class="avatar-art">
+                <img id="user-avatar-img" class="avatar-photo" alt="" />
+                <div class="avatar-fallback">
+                  <span class="avatar-eye left"></span>
+                  <span class="avatar-eye right"></span>
+                  <span class="avatar-smile"></span>
+                </div>
+              </div>
+            </div>
+            <div class="profile-meta">
+              <strong id="profile-card-name" class="profile-name">닉네임 미설정</strong>
+              <span id="profile-card-level" class="level-pill">LV. 1</span>
+            </div>
+          </div>
+
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-note">디스코드 연동 정보</div>
+
+          <button id="logout-btn" type="button" class="btn-logout" role="menuitem">
+            로그아웃
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 그림판 본문 레이아웃: 왼쪽 공지(notice.html) / 오른쪽 게임시작 + 계정 정보 -->
+  <main class="portal-canvas">
+    <div class="portal-layout">
+      <!-- 왼쪽: 공지 박스 (notice.html 로드) -->
+      <section id="notice-container" class="notice-box" aria-label="공지사항">
+        <p class="dropdown-note">공지사항을 불러오는 중...</p>
+      </section>
+
+      <!-- 오른쪽: 게임시작 버튼 + 서버 목록 + 계정 정보 -->
+      <aside class="right-column" aria-label="게임 시작, 서버 목록 및 계정 정보">
+        <a href="/?server=1" class="btn btn-start side-start-btn">
+          <span class="play-icon" aria-hidden="true">▶</span>
+          <span>게임시작</span>
+        </a>
+
+        <!-- 서버 목록 (현재 1번 서버 1개) -->
+        <section class="server-list-card" aria-label="서버 목록">
+          <div class="side-card-head">
+            <span class="side-card-label">서버 목록</span>
+            <span class="server-count-pill">1개</span>
+          </div>
+
+          <ul class="server-items">
+            <li>
+              <a href="/?server=1" class="server-item-link">
+                <div class="server-item-main">
+                  <span class="server-status-dot" aria-hidden="true"></span>
+                  <span class="server-name">1번 서버</span>
+                </div>
+                <span class="server-enter-text">접속 →</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="side-account-card" aria-label="계정 정보">
+          <!-- 로그인 된 상태: 레벨 · 아바타 · 닉네임 · EXP -->
+          <div class="side-only-logged-in">
+            <div class="side-account-top">
+              <span id="side-level-pill" class="level-pill">LV. 1</span>
+            </div>
+
+            <div class="side-account-body">
+              <div class="avatar-frame" aria-hidden="true">
+                <div class="avatar-art">
+                  <img id="side-avatar-img" class="avatar-photo" alt="" />
+                  <div class="avatar-fallback">
+                    <span class="avatar-eye left"></span>
+                    <span class="avatar-eye right"></span>
+                    <span class="avatar-smile"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="side-account-info">
+                <strong id="side-nickname" class="side-nickname">닉네임 미설정</strong>
+                <span id="side-exp-text" class="dropdown-note">EXP 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 로그인 안 된 상태: 로그인 버튼만 표시 -->
+          <div class="side-only-guest">
+            <p class="side-guest-text">로그인하면 레벨과 닉네임이 표시됩니다.</p>
+            <a href="#login-modal" class="btn btn-discord side-login-btn">로그인</a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 신규 가입 닉네임 설정 팝업 -->
+  <div id="nickname-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="nickname-modal-title">
+    <div class="modal-backdrop-dismiss"></div>
+    <div class="modal-panel nickname-modal-panel">
+      <form id="nickname-form" class="nickname-modal-body">
+        <p class="left-tag">WELCOME</p>
+        <h2 id="nickname-modal-title" class="nickname-modal-title">사용할 닉네임을 정해 주세요</h2>
+        <p class="nickname-modal-desc">디스코드 이름과 별도로 게임에서 사용할 닉네임을 설정합니다. (한글·영문·숫자·_ 2~12자)</p>
+
+        <input id="nickname-input" name="nickname" type="text" class="nickname-input" maxlength="12"
+          placeholder="예: 모레미킹" autocomplete="off" required />
+        <p id="nickname-error" class="nickname-error" aria-live="polite"></p>
+
+        <button id="nickname-submit-btn" type="submit" class="btn-nickname-submit">닉네임 저장</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 게임 사양 팝업 -->
+  <div id="specs-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="specs-modal-title">
+    <a href="#" class="modal-backdrop-dismiss" aria-label="게임 사양 팝업 닫기"></a>
+    <div class="modal-panel specs-panel">
+      <a href="#" class="modal-close-btn" aria-label="게임 사양 팝업 닫기">✕</a>
+      <div class="specs-header">
+        <p class="left-tag">SYSTEM REQUIREMENTS</p>
+        <h2 id="specs-modal-title" class="left-title">게임 사양</h2>
+      </div>
+      <div class="specs-grid">
+        <section class="spec-box" aria-labelledby="min-spec-title">
+          <h3 id="min-spec-title" class="spec-box-title">최소사양</h3>
+          <div class="spec-content">
+            <ul class="spec-list">
+              <li><strong>OS:</strong> Windows 10 (64-bit) / macOS 12 이상</li>
+              <li><strong>브라우저:</strong> 최신 Chrome, Edge, Whale</li>
+              <li><strong>메모리:</strong> 4GB RAM</li>
+              <li><strong>네트워크:</strong> 안정적인 인터넷 연결</li>
+            </ul>
+          </div>
+        </section>
+        <section class="spec-box" aria-labelledby="rec-spec-title">
+          <h3 id="rec-spec-title" class="spec-box-title">권장사양</h3>
+          <div class="spec-content">
+            <ul class="spec-list">
+              <li><strong>OS:</strong> Windows 11 / macOS 최신 버전</li>
+              <li><strong>브라우저:</strong> 하드웨어 가속 활성화된 최신 브라우저</li>
+              <li><strong>메모리:</strong> 8GB RAM 이상</li>
+              <li><strong>네트워크:</strong> 저지연 광대역 인터넷</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 로그인 팝업 -->
+  <div id="login-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+    <a href="#" class="modal-backdrop-dismiss" aria-label="팝업 닫기"></a>
+    <div class="modal-panel">
+      <a href="#" class="modal-close-btn" aria-label="로그인 팝업 닫기">✕</a>
+      <div class="modal-split">
+        <section class="modal-left">
+          <p class="left-tag">모레미 끄투</p>
+          <h2 id="login-modal-title" class="left-title">끝말잇기를 즐겁게</h2>
+          <p class="left-desc">친구와 멀티로, AI와 가볍게 이어가는 실시간 끝말잇기</p>
+          <div class="illustration-box" aria-label="모레미 끄투 일러스트">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="word-chain-art">
+              <span class="word-tile tile-a">끝말</span>
+              <span class="chain-arrow">→</span>
+              <span class="word-tile tile-b">잇기</span>
+              <span class="chain-arrow">→</span>
+              <span class="word-tile tile-c">기쁨</span>
+            </div>
+            <div class="character-art">
+              <div class="moremi-head">
+                <span class="moremi-hair"></span>
+                <span class="moremi-cheek left"></span>
+                <span class="moremi-cheek right"></span>
+              </div>
+              <div class="moremi-body"></div>
+            </div>
+          </div>
+        </section>
+        <section class="modal-right">
+          <div class="right-inner">
+            <h3 class="right-title">계정 연결</h3>
+            <p class="right-sub">첫 로그인 시 게임 닉네임을 직접 설정합니다.</p>
+            <a href="/auth/discord" class="btn-discord">
+              <svg class="discord-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path fill="currentColor"
+                  d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+              </svg>
+              <span>디스코드로 로그인하기</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 로그아웃 확인 팝업 틀 마운트 영역 -->
+  <div id="logout-modal-container"></div>
+
+  <script>
+    (async function () {
+      const userMenu = document.querySelector('.user-menu');
+      const nicknameBtn = document.querySelector('.btn-nickname');
+      const nicknameText = document.querySelector('.nickname-text');
+      const cardName = document.getElementById('profile-card-name');
+      const cardLevel = document.getElementById('profile-card-level');
+      const avatarImg = document.getElementById('user-avatar-img');
+      const sideNickname = document.getElementById('side-nickname');
+      const sideLevelPill = document.getElementById('side-level-pill');
+      const sideExpText = document.getElementById('side-exp-text');
+      const sideAvatarImg = document.getElementById('side-avatar-img');
+      const logoutBtn = document.getElementById('logout-btn');
+      const logoutContainer = document.getElementById('logout-modal-container');
+      const noticeContainer = document.getElementById('notice-container');
+
+      const nicknameModal = document.getElementById('nickname-modal');
+      const nicknameForm = document.getElementById('nickname-form');
+      const nicknameInput = document.getElementById('nickname-input');
+      const nicknameError = document.getElementById('nickname-error');
+      const nicknameSubmitBtn = document.getElementById('nickname-submit-btn');
+
+      let logoutModal = null;
+      let confirmYesBtn = null;
+
+      function applyUserToUi(user) {
+        const displayNick = user.nickname || '닉네임 미설정';
+        const lv = user.level ?? 1;
+        const exp = user.exp ?? 0;
+
+        document.body.classList.add('is-logged-in');
+        if (nicknameText) nicknameText.textContent = displayNick;
+        if (cardName) cardName.textContent = displayNick;
+        if (cardLevel) cardLevel.textContent = `LV. ${lv}`;
+        if (sideNickname) sideNickname.textContent = displayNick;
+        if (sideLevelPill) sideLevelPill.textContent = `LV. ${lv}`;
+        if (sideExpText) sideExpText.textContent = `EXP ${exp}`;
+
+        [avatarImg, sideAvatarImg].forEach((img) => {
+          if (!img) return;
+          if (user.avatarUrl) {
+            img.src = user.avatarUrl;
+            img.alt = `${displayNick} 프로필 사진`;
+            img.classList.add('has-photo');
+          } else {
+            img.removeAttribute('src');
+            img.alt = '';
+            img.classList.remove('has-photo');
+          }
+        });
+      }
+
+      function resetGuestUi() {
+        document.body.classList.remove('is-logged-in');
+        userMenu?.classList.remove('is-open');
+        nicknameBtn?.setAttribute('aria-expanded', 'false');
+        [avatarImg, sideAvatarImg].forEach((img) => {
+          if (!img) return;
+          img.removeAttribute('src');
+          img.alt = '';
+          img.classList.remove('has-photo');
+        });
+      }
+
+      function closeLogoutModal() {
+        logoutModal?.classList.remove('is-open');
+      }
+
+      function openLogoutModal() {
+        logoutModal?.classList.add('is-open');
+      }
+
+      // 공지 틀 파일(notice.html) 로드
+      if (noticeContainer) {
+        try {
+          const noticeRes = await fetch('/portal/notice.html', { cache: 'no-store' });
+          if (noticeRes.ok) {
+            noticeContainer.innerHTML = await noticeRes.text();
+          }
+        } catch (err) {
+          console.error('공지 틀 로드 실패:', err);
+        }
+      }
+
+      // 로그아웃 팝업 틀 파일(logout-modal.html) 로드
+      if (logoutContainer) {
+        try {
+          const modalRes = await fetch('/portal/logout-modal.html', { cache: 'no-store' });
+          if (modalRes.ok) {
+            logoutContainer.innerHTML = await modalRes.text();
+            logoutModal = document.getElementById('logout-modal');
+            confirmYesBtn = document.getElementById('confirm-logout-yes');
+
+            logoutModal?.querySelectorAll('.logout-dismiss').forEach((el) => {
+              el.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeLogoutModal();
+              });
+            });
+
+            confirmYesBtn?.addEventListener('click', async (e) => {
+              e.preventDefault();
+              confirmYesBtn.disabled = true;
+              try {
+                const res = await fetch('/api/auth/logout', { method: 'POST' });
+                if (res.ok) {
+                  resetGuestUi();
+                  closeLogoutModal();
+                }
+              } catch (err) {
+                console.error('로그아웃 실패:', err);
+              } finally {
+                confirmYesBtn.disabled = false;
+              }
+            });
+          }
+        } catch (err) {
+          console.error('로그아웃 팝업 틀 로드 실패:', err);
+        }
+      }
+
+      if (nicknameBtn && userMenu) {
+        nicknameBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const willOpen = !userMenu.classList.contains('is-open');
+          userMenu.classList.toggle('is-open', willOpen);
+          nicknameBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!userMenu.contains(e.target)) {
+            userMenu.classList.remove('is-open');
+            nicknameBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          userMenu?.classList.remove('is-open');
+          nicknameBtn?.setAttribute('aria-expanded', 'false');
+          openLogoutModal();
+        });
+      }
+
+      if (nicknameForm) {
+        nicknameForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (nicknameError) nicknameError.textContent = '';
+          nicknameSubmitBtn.disabled = true;
+
+          try {
+            const res = await fetch('/api/user/nickname', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ nickname: nicknameInput.value })
+            });
+            const data = await res.json();
+
+            if (!res.ok || !data.ok) {
+              if (nicknameError) nicknameError.textContent = data.error || '저장에 실패했습니다.';
+              return;
+            }
+
+            applyUserToUi(data.user);
+            nicknameModal?.classList.remove('is-open');
+          } catch (err) {
+            console.error('닉네임 저장 실패:', err);
+            if (nicknameError) nicknameError.textContent = '네트워크 오류가 발생했습니다.';
+          } finally {
+            nicknameSubmitBtn.disabled = false;
+          }
+        });
+      }
+
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        const data = await res.json();
+
+        if (data.loggedIn && data.user) {
+          applyUserToUi(data.user);
+          if (data.needsNickname) {
+            nicknameModal?.classList.add('is-open');
+            setTimeout(() => nicknameInput?.focus(), 50);
+          }
+        }
+      } catch (err) {
+        console.error('세션 확인 실패:', err);
+      }
+    })();
+  </script>
+</body>
+
+</html>
