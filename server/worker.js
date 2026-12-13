@@ -15,9 +15,12 @@ app.use(express.static(path.join(__dirname, '../public')));
 app.use('/assets', express.static(path.join(__dirname, '../assets')));
 app.use('/', portalRoutes);
 
+let latestLobbyState = { rooms: [], members: [] };
+
 process.on('message', (msg) => {
   if (!msg || typeof msg !== 'object') return;
   if (msg.type === 'lobby:state') {
+    latestLobbyState = msg.data || { rooms: [], members: [] };
     io.emit('lobby:state', msg.data);
   } else if (msg.type === 'lobby:chat') {
     io.emit('lobby:chat', msg.data);
@@ -29,6 +32,8 @@ process.on('message', (msg) => {
     }
   }
 });
+
+app.locals.getLatestLobbyState = () => latestLobbyState;
 
 io.on('connection', (socket) => {
   socket.on('lobby:hello', (profile) => {

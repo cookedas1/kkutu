@@ -214,6 +214,26 @@ router.get('/api/auth/me', async (req, res) => {
   }
 });
 
+
+router.get('/api/servers/status', (req, res) => {
+  const getState = req.app?.locals?.getLatestLobbyState;
+  const latestState = typeof getState === 'function' ? getState() : null;
+  const currentPlayers = Array.isArray(latestState?.members)
+    ? latestState.members.length
+    : 0;
+
+  res.json({
+    servers: [
+      {
+        id: 1,
+        name: '1번 서버',
+        currentPlayers,
+        maxPlayers: 50
+      }
+    ]
+  });
+});
+
 router.post('/api/user/nickname', async (req, res) => {
   try {
     const session = getSessionPayload(req);

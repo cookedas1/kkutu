@@ -574,6 +574,15 @@ body.is-logged-in .auth-user-only {
   color: #5eead4;
   flex-shrink: 0;
 }
+.server-players {
+  font-size: 13px;
+  font-weight: 700;
+  color: #16c784;
+  background: rgba(22, 199, 132, 0.12);
+  border: 1px solid rgba(22, 199, 132, 0.35);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
 
 /* ================= 우측 계정 정보 카드 ================= */
 .side-account-card {

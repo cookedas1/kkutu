@@ -82,6 +82,7 @@
         </a>
 
         <!-- 서버 목록 (현재 1번 서버 1개) -->
+        <!-- 서버 목록 (현재 1번 서버 1개) -->
         <section class="server-list-card" aria-label="서버 목록">
           <div class="side-card-head">
             <span class="side-card-label">서버 목록</span>
@@ -95,6 +96,7 @@
                   <span class="server-status-dot" aria-hidden="true"></span>
                   <span class="server-name">1번 서버</span>
                 </div>
+                <span id="server-players-1" class="server-players">50/0</span>
                 <span class="server-enter-text">접속 →</span>
               </a>
             </li>
@@ -432,6 +434,28 @@
       } catch (err) {
         console.error('세션 확인 실패:', err);
       }
+      const serverPlayers1 = document.getElementById('server-players-1');
+
+      async function refreshServerPopulation() {
+        try {
+          const res = await fetch('/api/servers/status', { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!Array.isArray(data.servers)) return;
+
+          const srv1 = data.servers.find((s) => String(s.id) === '1');
+          if (srv1 && serverPlayers1) {
+            const max = Number(srv1.maxPlayers) || 50;
+            const cur = Number(srv1.currentPlayers) || 0;
+            serverPlayers1.textContent = `${max}/${cur}`;
+          }
+        } catch (err) {
+          console.error('서버 인원 조회 실패:', err);
+        }
+      }
+
+      refreshServerPopulation();
+      setInterval(refreshServerPopulation, 3000);
     })();
   </script>
 </body>
