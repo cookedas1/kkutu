@@ -168,6 +168,30 @@
         </div>
     </div>
 
+    <!-- 로비 설정 모달 (브금 음량 조절) -->
+    <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="settings-modal-title">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="settings-modal-title" class="modal-title">설정</h2>
+                <button id="close-settings-modal-btn" type="button" class="modal-close" aria-label="닫기">✕</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700;">
+                    <label for="lobby-bgm-volume-slider">브금 음량 (lobby.mp3)</label>
+                    <span id="lobby-bgm-volume-value">50%</span>
+                </div>
+                <input id="lobby-bgm-volume-slider" type="range" min="0" max="100" step="1" value="50"
+                    style="width: 100%; accent-color: #16c784; cursor: pointer;" />
+            </div>
+            <div class="modal-actions">
+                <button id="ok-settings-modal-btn" type="button" class="btn-confirm">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/lobby/bgm-sync.js"></script>
     <script src="/socket.io/socket.io.js"></script>
     <script>
         (async function () {
@@ -229,6 +253,41 @@
             const closeInfoBtn = document.getElementById('close-info-modal-btn');
             const okInfoBtn = document.getElementById('ok-info-modal-btn');
 
+            const initialVolPct = window.MoremiBgm ? window.MoremiBgm.getVolumePct() : 50;
+
+            const settingsModal = document.getElementById('settings-modal');
+            const closeSettingsBtn = document.getElementById('close-settings-modal-btn');
+            const okSettingsBtn = document.getElementById('ok-settings-modal-btn');
+            const lobbyVolumeSlider = document.getElementById('lobby-bgm-volume-slider');
+            const lobbyVolumeValue = document.getElementById('lobby-bgm-volume-value');
+
+            if (lobbyVolumeSlider) lobbyVolumeSlider.value = String(initialVolPct);
+            if (lobbyVolumeValue) lobbyVolumeValue.textContent = `${initialVolPct}%`;
+
+            function openSettingsModal() {
+                const pct = window.MoremiBgm ? window.MoremiBgm.getVolumePct() : initialVolPct;
+                if (lobbyVolumeSlider) lobbyVolumeSlider.value = String(pct);
+                if (lobbyVolumeValue) lobbyVolumeValue.textContent = `${pct}%`;
+                settingsModal?.classList.add('is-open');
+            }
+
+            function closeSettingsModal() {
+                settingsModal?.classList.remove('is-open');
+            }
+
+            lobbyVolumeSlider?.addEventListener('input', () => {
+                const pct = window.MoremiBgm
+                    ? window.MoremiBgm.setVolumePct(lobbyVolumeSlider.value)
+                    : Math.min(100, Math.max(0, Number(lobbyVolumeSlider.value) || 0));
+                if (lobbyVolumeValue) lobbyVolumeValue.textContent = `${pct}%`;
+            });
+
+            closeSettingsBtn?.addEventListener('click', closeSettingsModal);
+            okSettingsBtn?.addEventListener('click', closeSettingsModal);
+            settingsModal?.addEventListener('click', (e) => {
+                if (e.target === settingsModal) closeSettingsModal();
+            });
+
             function escapeHtml(str) {
                 return String(str)
                     .replace(/&/g, '&amp;')
@@ -238,6 +297,7 @@
             }
 
             function enterRoomUrl(roomId) {
+                if (window.MoremiBgm) window.MoremiBgm.savePosition();
                 window.location.href = `/?server=${encodeURIComponent(serverId)}&room=${encodeURIComponent(roomId)}`;
             }
 
@@ -328,6 +388,7 @@
 
             exitLink?.addEventListener('click', (e) => {
                 e.preventDefault();
+                if (window.MoremiBgm) window.MoremiBgm.savePosition();
                 socket.emit('lobby:leave');
                 socket.disconnect();
                 window.location.href = '/';
@@ -382,7 +443,7 @@
                 btn.addEventListener('click', () => {
                     const action = btn.getAttribute('data-action');
                     if (action === 'settings') {
-                        openInfoModal('설정', '사운드, 화면 효과, 채팅 필터 설정 메뉴가 준비 중입니다.');
+                        openSettingsModal();
                     } else if (action === 'help') {
                         openInfoModal('도움말', '한국어 끝말잇기 규칙: 앞 단어의 마지막 글자로 시작하는 한국어 단어를 제한 시간 안에 입력하세요.');
                     }

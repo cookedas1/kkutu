@@ -4,26 +4,7 @@
   const roomId = params.get('room') || '';
 
   const socket = io();
-  const VOLUME_STORAGE_KEY = 'moremi_bgm_volume';
-
-  // 루트/assets/bgm/lobby.mp3 로드 및 루프 재생 설정
-  const bgmAudio = new Audio('/assets/bgm/lobby.mp3');
-  bgmAudio.loop = true;
-
-  const savedVol = Number(localStorage.getItem(VOLUME_STORAGE_KEY));
-  const initialVolumePct = Number.isFinite(savedVol)
-    ? Math.min(100, Math.max(0, savedVol))
-    : 50;
-  bgmAudio.volume = initialVolumePct / 100;
-
-  // 브라우저 자동재생 정책 대응: 첫 사용자 클릭/키 입력 시 재생 시도
-  function tryPlayBgm() {
-    if (!bgmAudio.paused) return;
-    bgmAudio.play().catch(() => {});
-  }
-  document.addEventListener('pointerdown', tryPlayBgm, { once: true });
-  document.addEventListener('keydown', tryPlayBgm, { once: true });
-  tryPlayBgm();
+  const initialVolumePct = window.MoremiBgm ? window.MoremiBgm.getVolumePct() : 50;
 
   let currentUser = {
     id: null,
@@ -116,6 +97,9 @@
   }
 
   function openSettingsModal() {
+    const pct = window.MoremiBgm ? window.MoremiBgm.getVolumePct() : initialVolumePct;
+    if (volumeSlider) volumeSlider.value = String(pct);
+    if (volumeValueEl) volumeValueEl.textContent = `${pct}%`;
     settingsModal.classList.add('is-open');
   }
 
@@ -134,11 +118,10 @@
   }
 
   volumeSlider?.addEventListener('input', () => {
-    const pct = Math.min(100, Math.max(0, Number(volumeSlider.value) || 0));
-    bgmAudio.volume = pct / 100;
+    const pct = window.MoremiBgm
+      ? window.MoremiBgm.setVolumePct(volumeSlider.value)
+      : Math.min(100, Math.max(0, Number(volumeSlider.value) || 0));
     if (volumeValueEl) volumeValueEl.textContent = `${pct}%`;
-    localStorage.setItem(VOLUME_STORAGE_KEY, String(pct));
-    tryPlayBgm();
   });
 
   closeSettingsBtn?.addEventListener('click', closeSettingsModal);
@@ -166,7 +149,7 @@
 
   exitLink?.addEventListener('click', (e) => {
     e.preventDefault();
-    bgmAudio.pause();
+    if (window.MoremiBgm) window.MoremiBgm.savePosition();
     socket.emit('lobby:leave');
     socket.disconnect();
     window.location.href = `/?server=${encodeURIComponent(serverId)}`;
