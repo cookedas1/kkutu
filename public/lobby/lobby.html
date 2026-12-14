@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>모레미끄투 - 로비</title>
     <script src="/kkutu-notice-loader.js" defer></script>
+    <script src="/lobby/popup/help/help-modal.js" defer></script>
     <link rel="stylesheet" href="/lobby/lobby.css" />
 </head>
 
@@ -476,7 +477,7 @@
                     } else if (action === 'shop') {
                         openInfoModal('상점', '프로필 치장 및 아이템 상점이 준비 중입니다.');
                     } else if (action === 'help') {
-                        openInfoModal('도움말', '한국어 끝말잇기 규칙: 앞 단어의 마지막 글자로 시작하는 한국어 단어를 제한 시간 안에 입력하세요.');
+                        window.openHelpModal?.();
                     }
                 });
             });
