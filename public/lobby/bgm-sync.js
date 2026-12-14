@@ -55,7 +55,7 @@
   function tryPlay() {
     restorePlaybackPosition();
     if (!bgmAudio.paused) return;
-    bgmAudio.play().catch(() => {});
+    bgmAudio.play().catch(() => { });
   }
 
   applyVolumePct(getSavedVolumePct());
@@ -94,4 +94,24 @@
     play: tryPlay,
     savePosition: persistPlaybackPosition
   };
+  function clearSavedTime() {
+    try {
+      localStorage.removeItem('moremi_bgm_time');
+    } catch (err) {
+      console.warn('BGM 저장 시간 삭제 실패:', err);
+    }
+    if (audio) {
+      try {
+        audio.currentTime = 0;
+      } catch { }
+    }
+  }
+
+  function resetAndRestart() {
+    clearSavedTime();
+    if (audio) {
+      audio.currentTime = 0;
+      audio.play().catch(() => { });
+    }
+  }
 })();

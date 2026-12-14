@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>모레미끄투 - 로비</title>
+    <script src="/kkutu-notice-loader.js" defer></script>
     <link rel="stylesheet" href="/lobby/lobby.css" />
 </head>
 
@@ -253,6 +254,14 @@
             const roomTotalBadge = document.getElementById('room-total-badge');
             const quickCreateBtn = document.getElementById('quick-create-room-btn');
             const exitLink = document.getElementById('lobby-exit-link');
+            if (exitLink) {
+                exitLink.addEventListener('click', () => {
+                    window.MoremiBgm?.clearSavedTime?.();
+                    try {
+                        localStorage.removeItem('moremi_bgm_time');
+                    } catch { }
+                });
+            }
 
             const chatMessagesEl = document.getElementById('chat-messages');
             const chatForm = document.getElementById('chat-form');

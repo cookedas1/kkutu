@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>모레미 끄투 - 포탈</title>
   <link rel="stylesheet" href="/portal/portal.css" />
+  <script src="/kkutu-notice-loader.js" defer></script>
 </head>
 
 <body>
@@ -435,7 +436,9 @@
         console.error('세션 확인 실패:', err);
       }
       const serverPlayers1 = document.getElementById('server-players-1');
-
+      try {
+        localStorage.removeItem('moremi_bgm_time');
+      } catch { }
       async function refreshServerPopulation() {
         try {
           const res = await fetch('/api/servers/status', { cache: 'no-store' });
@@ -457,6 +460,7 @@
       refreshServerPopulation();
       setInterval(refreshServerPopulation, 3000);
     })();
+
   </script>
 </body>
 
