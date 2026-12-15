@@ -73,12 +73,15 @@ if (cluster.isPrimary) {
         if (incomingUserId) {
           for (const [existingSockId, client] of liveClients.entries()) {
             if (client.userId === incomingUserId && existingSockId !== msg.socketId) {
-              worker.send({
-                type: 'auth:duplicate-session',
-                targetSocketId: msg.socketId,
-                message: '다른 기기에서 해당 계정으로 동시 접속이 감지되어 접속이 차단되었습니다.'
-              });
-              return;
+              liveClients.delete(existingSockId);
+              removeSocketFromAllRooms(existingSockId);
+              if (cluster.workers[client.workerId] && !cluster.workers[client.workerId].isDead()) {
+                cluster.workers[client.workerId].send({
+                  type: 'auth:duplicate-session',
+                  targetSocketId: existingSockId,
+                  message: '다른 세션에서 접속하여 기존 연결이 정리되었습니다.'
+                });
+              }
             }
           }
         }

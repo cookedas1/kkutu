@@ -89,8 +89,7 @@
             </section>
         </main>
 
-        <!-- 우측 세로 툴바: 설정 / 도움말 / 방 나가기 -->
-        <!-- 우측 세로 툴바: 설정 / 친구 / 방만들기 / 상점 / 나가기 -->
+        <!-- 우측 세로 툴바: 설정 / 친구 / 방만들기 / 상점 / 도움말 / 나가기 -->
         <nav class="right-rail" aria-label="로비 빠른 메뉴">
             <button type="button" class="rail-btn" data-action="settings" title="설정">
                 <span class="rail-icon" aria-hidden="true">⚙</span>
@@ -256,14 +255,6 @@
             const roomTotalBadge = document.getElementById('room-total-badge');
             const quickCreateBtn = document.getElementById('quick-create-room-btn');
             const exitLink = document.getElementById('lobby-exit-link');
-            if (exitLink) {
-                exitLink.addEventListener('click', () => {
-                    window.MoremiBgm?.clearSavedTime?.();
-                    try {
-                        localStorage.removeItem('moremi_bgm_time');
-                    } catch { }
-                });
-            }
 
             const chatMessagesEl = document.getElementById('chat-messages');
             const chatForm = document.getElementById('chat-form');
@@ -413,8 +404,20 @@
                 }
             }
 
+            function emitLobbyHello() {
+                socket.emit('lobby:hello', {
+                    userId: currentUserId,
+                    name: currentNickname,
+                    level: currentLevel
+                });
+            }
+
             exitLink?.addEventListener('click', (e) => {
                 e.preventDefault();
+                window.MoremiBgm?.clearSavedTime?.();
+                try {
+                    localStorage.removeItem('moremi_bgm_time');
+                } catch {}
                 if (window.MoremiBgm) window.MoremiBgm.savePosition();
                 socket.emit('lobby:leave');
                 socket.disconnect();
@@ -483,6 +486,10 @@
                 });
             });
 
+            socket.on('connect', () => {
+                emitLobbyHello();
+            });
+
             socket.on('auth:duplicate-session', (payload) => {
                 openInfoModal(
                     '동시 접속 오류',
@@ -535,13 +542,12 @@
                 console.error('로비 세션 조회 실패:', err);
             }
 
-            socket.emit('lobby:hello', {
-                userId: currentUserId,
-                name: currentNickname,
-                level: currentLevel
-            });
+            emitLobbyHello();
+            if (socket.connected) {
+                emitLobbyHello();
+            }
         })();
     </script>
 </body>
 
-</html>
+</html>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
