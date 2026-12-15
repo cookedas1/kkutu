@@ -234,6 +234,11 @@ router.get('/api/servers/status', (req, res) => {
   });
 });
 
+router.get('/api/health', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, ts: Date.now() });
+});
+
 router.post('/api/user/nickname', async (req, res) => {
   try {
     const session = getSessionPayload(req);
