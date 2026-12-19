@@ -4,6 +4,7 @@ const express = require('express');
 const path = require('path');
 const { Server } = require('socket.io');
 const portalRoutes = require('./index');
+const { isValidWordInDb } = require('../dict');
 
 const app = express();
 const server = http.createServer(app);
@@ -14,6 +15,26 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
 app.use('/assets', express.static(path.join(__dirname, '../assets')));
 app.use('/', portalRoutes);
+app.use('/game', express.static('/root/game'));
+
+// 144k+ DB 사전 단어 검증 엔드포인트
+app.get('/api/dict/check', async (req, res) => {
+  const word = String(req.query.word || '').trim();
+  if (!word) {
+    return res.status(400).json({ valid: false, reason: '단어가 비어 있습니다.' });
+  }
+
+  try {
+    const exists = await isValidWordInDb(word);
+    if (!exists) {
+      return res.json({ valid: false, reason: '144k 사전에 없는 단어입니다.' });
+    }
+    return res.json({ valid: true });
+  } catch (err) {
+    console.error('사전 조회 오류:', err);
+    return res.status(500).json({ valid: false, reason: '사전 서버 오류' });
+  }
+});
 
 let latestLobbyState = { rooms: [], members: [] };
 
@@ -92,12 +113,13 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
-    if (typeof process.send === 'function') {
-      process.send({
-        type: 'lobby:disconnect',
-        socketId: socket.id
-      });
+    if (typeof process.send !== 'function') {
+      return;
     }
+    process.send({
+      type: 'lobby:disconnect',
+      socketId: socket.id
+    });
   });
 });
 

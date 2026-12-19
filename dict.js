@@ -246,6 +246,17 @@ function canChainWord({ prevWord, nextWord, usedWords, dict }) {
   return { ok: true };
 }
 
+async function isValidWordInDb(word) {
+  const clean = String(word || '').trim().replace(/\s+/g, '');
+  if (!/^[가-힣]{2,}$/.test(clean)) return false;
+
+  const { rows } = await pool.query(
+    'SELECT 1 FROM words WHERE word = $1 LIMIT 1',
+    [clean]
+  );
+  return rows.length > 0;
+}
+
 if (require.main === module) {
   (async () => {
     const startedAt = Date.now();
@@ -272,5 +283,6 @@ module.exports = {
   seedCsvToPostgres,
   loadDictionaryFromDb,
   addWordToDb,
-  canChainWord
+  canChainWord,
+  isValidWordInDb
 };

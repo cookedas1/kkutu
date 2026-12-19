@@ -47,18 +47,23 @@
         </div>
 
         <form id="chat-form" class="chat-form">
-          <input id="chat-input" type="text" class="chat-input" maxlength="120"
-            placeholder="메시지를 입력하고 Enter를 누르세요..." autocomplete="off" />
+          <input id="chat-input" type="text" class="chat-input" maxlength="120" placeholder="메시지를 입력하고 Enter를 누르세요..."
+            autocomplete="off" />
           <button type="submit" class="btn-send">전송</button>
         </form>
       </section>
     </div>
 
-    <!-- 우측 세로 메뉴바 유지: 설정 / 도움말 / 방 나가기 -->
+    <!-- 우측 세로 메뉴바 유지: 설정 / 게임시작 / 도움말 / 방 나가기 -->
     <nav class="right-rail" aria-label="방 메뉴">
       <button type="button" class="rail-btn" data-action="settings" title="설정">
         <span class="rail-icon" aria-hidden="true">⚙</span>
         <span class="rail-label">설정</span>
+      </button>
+
+      <button type="button" id="room-start-game-btn" class="room-side-btn is-start" title="게임시작">
+        <span class="rail-icon" aria-hidden="true">▶</span>
+        <span class="rail-label">게임시작</span>
       </button>
 
       <button type="button" class="rail-btn" data-action="help" title="도움말">
@@ -74,7 +79,8 @@
   </div>
 
   <!-- 설정 모달 (브금 음량 조절) -->
-  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="settings-modal-title">
     <div class="modal-card">
       <div class="modal-head">
         <h2 id="settings-modal-title" class="modal-title">설정</h2>
@@ -109,6 +115,21 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/lobby/room/room.js"></script>
+  <script>
+    (function () {
+      const startBtn = document.getElementById('room-start-game-btn');
+      startBtn?.addEventListener('click', () => {
+        const params = new URLSearchParams(window.location.search);
+        const serverId = params.get('server') || '1';
+        const roomId = params.get('room') || '';
+        if (window.MoremiBgm?.savePosition) {
+          window.MoremiBgm.savePosition();
+        }
+        const query = `server=${encodeURIComponent(serverId)}${roomId ? `&room=${encodeURIComponent(roomId)}` : ''}`;
+        window.location.href = `/game/kfw/index.html?${query}`;
+      });
+    })();
+  </script>
 </body>
 
 </html>

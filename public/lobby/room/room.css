@@ -111,6 +111,37 @@
   opacity: 0.75;
 }
 
+/* 우측 세로 메뉴바 게임시작 버튼 */
+.room-side-btn.is-start {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(22, 199, 132, 0.45);
+  background: rgba(22, 199, 132, 0.14);
+  color: #3be3a1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.room-side-btn.is-start:hover {
+  background: rgba(22, 199, 132, 0.24);
+  border-color: #16c784;
+  transform: translateY(-1px);
+}
+
+.room-side-btn.is-start:active {
+  transform: translateY(0);
+}
+
 /* 채팅창 크기 확대 + 고정 높이 + 내부 스크롤 */
 .room-chat-panel {
   display: flex;

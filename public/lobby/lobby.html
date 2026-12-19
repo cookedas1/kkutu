@@ -9,9 +9,71 @@
     <script src="/lobby/popup/help/help-modal.js" defer></script>
     <script src="/connection-guard.js" defer></script>
     <link rel="stylesheet" href="/lobby/lobby.css" />
+    <style>
+        #lobby-loading-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(9, 13, 22, 0.92);
+            backdrop-filter: blur(6px);
+            transition: opacity 0.22s ease;
+        }
+        #lobby-loading-overlay.is-open {
+            display: flex;
+        }
+        #lobby-loading-overlay.is-hiding {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .lobby-loading-card {
+            width: min(360px, 88vw);
+            padding: 28px 22px;
+            border-radius: 16px;
+            background: #131a29;
+            border: 1px solid rgba(22, 199, 132, 0.45);
+            text-align: center;
+            color: #eef3fb;
+            font-family: 'Malgun Gothic', sans-serif;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        .lobby-loading-spinner {
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.14);
+            border-top-color: #16c784;
+            animation: lobbySpin 0.8s linear infinite;
+        }
+        @keyframes lobbySpin {
+            to { transform: rotate(360deg); }
+        }
+        .lobby-loading-title {
+            margin: 0 0 6px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+        .lobby-loading-desc {
+            margin: 0;
+            font-size: 13px;
+            color: #9fb0c8;
+        }
+    </style>
 </head>
 
 <body>
+    <!-- 로비 진입/로딩 오버레이 -->
+    <div id="lobby-loading-overlay" class="is-open" aria-live="polite" aria-busy="true">
+        <div class="lobby-loading-card">
+            <div class="lobby-loading-spinner" aria-hidden="true"></div>
+            <p class="lobby-loading-title">로비 로딩 중...</p>
+            <p id="lobby-loading-desc" class="lobby-loading-desc">회원 및 서버 정보를 불러오고 있습니다.</p>
+        </div>
+    </div>
+
     <div class="lobby-shell">
         <!-- 좌측 컬럼: 접속 회원 {}명 + 아래 프로필/레벨 -->
         <aside class="left-rail" aria-label="접속 회원 및 프로필">
@@ -213,12 +275,28 @@
     <script src="/socket.io/socket.io.js"></script>
     <script>
         (async function () {
+            const loadingOverlay = document.getElementById('lobby-loading-overlay');
+            const loadingDesc = document.getElementById('lobby-loading-desc');
+
+            function setLoadingText(text) {
+                if (loadingDesc) loadingDesc.textContent = text;
+            }
+
+            function hideLoadingOverlay() {
+                if (!loadingOverlay) return;
+                loadingOverlay.classList.add('is-hiding');
+                setTimeout(() => {
+                    loadingOverlay.classList.remove('is-open', 'is-hiding');
+                }, 240);
+            }
+
             const params = new URLSearchParams(window.location.search);
             const serverId = params.get('server') || '1';
             const roomIdFromQuery = params.get('room');
 
             // ?server=1&room=... 으로 직접 접근한 경우 방 화면으로 진입
             if (roomIdFromQuery) {
+                setLoadingText('방 화면을 불러오는 중...');
                 try {
                     const roomRes = await fetch(`/lobby/room/room.html?server=${encodeURIComponent(serverId)}&room=${encodeURIComponent(roomIdFromQuery)}`, { cache: 'no-store' });
                     if (roomRes.ok) {
@@ -487,10 +565,12 @@
             });
 
             socket.on('connect', () => {
+                setLoadingText('로비 접속 정보를 동기화하는 중...');
                 emitLobbyHello();
             });
 
             socket.on('auth:duplicate-session', (payload) => {
+                hideLoadingOverlay();
                 openInfoModal(
                     '동시 접속 오류',
                     payload?.message || '다른 기기에서 해당 계정으로 접속 중입니다. 기존 연결이 종료됩니다.',
@@ -508,6 +588,7 @@
                     onlineMembers = snapshot.members;
                     renderOnlineMembers();
                 }
+                hideLoadingOverlay();
             });
 
             socket.on('lobby:chat', (msg) => {
@@ -515,6 +596,10 @@
                 appendChat(msg.sender, msg.text, Boolean(msg.isSystem));
             });
 
+            // 네트워크/소켓이 느려도 최대 2.5초 뒤엔 로비 화면이 보이도록 안전장치
+            const safetyTimer = setTimeout(hideLoadingOverlay, 2500);
+
+            setLoadingText('회원 세션을 확인하는 중...');
             try {
                 const res = await fetch('/api/auth/me', { cache: 'no-store' });
                 const data = await res.json();
@@ -542,12 +627,16 @@
                 console.error('로비 세션 조회 실패:', err);
             }
 
+            setLoadingText('접속 회원 및 방 목록을 불러오는 중...');
             emitLobbyHello();
             if (socket.connected) {
                 emitLobbyHello();
             }
+
+            // 첫 state 이벤트가 오면 안전 타이머 정리
+            socket.once('lobby:state', () => clearTimeout(safetyTimer));
         })();
     </script>
 </body>
 
-</html>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+</html>

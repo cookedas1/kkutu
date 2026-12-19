@@ -19,6 +19,15 @@
   const subInfoEl = document.getElementById('room-sub-info');
   const slotsGridEl = document.getElementById('player-slots-grid');
   const exitLink = document.getElementById('room-exit-link');
+  const startGameBtn = document.getElementById('room-start-game-btn');
+  startGameBtn?.addEventListener('click', () => {
+    const params = new URLSearchParams(window.location.search);
+    const serverId = params.get('server') || '1';
+    const roomId = params.get('room') || '';
+    if (window.MoremiBgm) window.MoremiBgm.savePosition();
+
+    window.location.href = `/game/kfw/index.html?server=${encodeURIComponent(serverId)}&room=${encodeURIComponent(roomId)}`;
+  });
 
   const chatMessagesEl = document.getElementById('chat-messages');
   const chatForm = document.getElementById('chat-form');

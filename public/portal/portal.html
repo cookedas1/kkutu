@@ -258,6 +258,8 @@
       const logoutBtn = document.getElementById('logout-btn');
       const logoutContainer = document.getElementById('logout-modal-container');
       const noticeContainer = document.getElementById('notice-container');
+      const overlay = document.getElementById('portal-lobby-loading');
+      const descEl = document.getElementById('portal-loading-desc');
 
       const nicknameModal = document.getElementById('nickname-modal');
       const nicknameForm = document.getElementById('nickname-form');
@@ -294,7 +296,26 @@
           }
         });
       }
+      function goLobby(targetUrl) {
+        if (overlay) overlay.classList.add('is-open');
+        if (descEl) descEl.textContent = '세션 및 로비 상태를 확인하는 중...';
+        if (window.MoremiBgm?.savePosition) {
+          window.MoremiBgm.savePosition();
+        }
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 200);
+      }
 
+      // 로비 이동 링크/버튼에 data-lobby-link 또는 href="/?server="가 있는 경우 자동 연결
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href*="server="], [data-go-lobby]');
+        if (!link) return;
+        const href = link.getAttribute('data-go-lobby') || link.getAttribute('href');
+        if (!href || href.startsWith('#')) return;
+        e.preventDefault();
+        goLobby(href);
+      });
       function resetGuestUi() {
         document.body.classList.remove('is-logged-in');
         userMenu?.classList.remove('is-open');
@@ -462,6 +483,69 @@
     })();
 
   </script>
+  <style>
+    #portal-lobby-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(9, 13, 22, 0.9);
+      backdrop-filter: blur(6px);
+    }
+
+    #portal-lobby-loading.is-open {
+      display: flex;
+    }
+
+    .portal-loading-box {
+      width: min(360px, 88vw);
+      padding: 28px 22px;
+      border-radius: 16px;
+      background: #131a29;
+      border: 1px solid rgba(22, 199, 132, 0.45);
+      text-align: center;
+      color: #eef3fb;
+      font-family: 'Malgun Gothic', sans-serif;
+    }
+
+    .portal-loading-spinner {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.14);
+      border-top-color: #16c784;
+      animation: portalSpin 0.8s linear infinite;
+    }
+
+    @keyframes portalSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .portal-loading-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .portal-loading-desc {
+      margin: 0;
+      font-size: 13px;
+      color: #9fb0c8;
+    }
+  </style>
+
+  <div id="portal-lobby-loading" aria-live="polite" aria-busy="true">
+    <div class="portal-loading-box">
+      <div class="portal-loading-spinner" aria-hidden="true"></div>
+      <p class="portal-loading-title">로비로 이동 중...</p>
+      <p id="portal-loading-desc" class="portal-loading-desc">회원 및 서버 정보를 불러오고 있습니다.</p>
+    </div>
+  </div>
 </body>
 
 </html>

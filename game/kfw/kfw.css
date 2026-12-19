@@ -1,0 +1,505 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body.kfw-body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b0f17;
+  color: #eef3fb;
+  font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  overflow: hidden;
+}
+
+.kfw-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 14px;
+  width: 100%;
+  height: 100vh;
+  padding: 14px;
+}
+
+.kfw-main {
+  display: grid;
+  grid-template-rows: auto 156px minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 상단 단어판 + 타이머 */
+.word-stage {
+  background: linear-gradient(180deg, #141c2b 0%, #101622 100%);
+  border: 1px solid #26344d;
+  border-radius: 14px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.word-stage-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kfw-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #1e2b42;
+  color: #9ec5ff;
+}
+
+.kfw-pill.is-chain {
+  background: rgba(22, 199, 132, 0.16);
+  color: #3be3a1;
+}
+
+.kfw-next-hint {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffd166;
+}
+
+.current-word-box {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: clamp(24px, 3.4vw, 40px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffffff;
+  background: #0b1019;
+  border: 1px solid #2c3d5c;
+  border-radius: 12px;
+  padding: 8px 16px;
+  word-break: keep-all;
+}
+
+.current-word-box.is-pop {
+  animation: kfwPop 0.24s ease;
+}
+
+@keyframes kfwPop {
+  0% { transform: scale(0.96); }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+.timer-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.timer-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.timer-label {
+  color: #b7c6de;
+}
+
+.timer-track {
+  height: 10px;
+  background: #0a0e16;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #223049;
+}
+
+.timer-fill {
+  height: 100%;
+  transition: width 0.12s linear;
+}
+
+.timer-fill.is-round {
+  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+}
+
+.timer-fill.is-chain {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.timer-fill.is-danger {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+
+.timer-sec {
+  text-align: right;
+  color: #dce6f7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 중단: 8인 플레이어 카드 */
+.players-strip {
+  background: #101622;
+  border: 1px solid #233149;
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.players-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  height: 100%;
+}
+
+.player-slot {
+  background: #161f30;
+  border: 1px solid #283752;
+  border-radius: 10px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.player-slot.is-empty {
+  background: #0d121c;
+  border-style: dashed;
+  border-color: #1f2b40;
+  opacity: 0.55;
+}
+
+.player-slot.is-turn {
+  border-color: #16c784;
+  box-shadow: 0 0 0 2px rgba(22, 199, 132, 0.25);
+  transform: translateY(-2px);
+}
+
+.player-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #24334d;
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid #394e73;
+}
+
+.player-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player-name {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #e6eefc;
+}
+
+.player-score {
+  font-size: 12px;
+  font-weight: 800;
+  color: #3be3a1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 하단 통합 피드 + 입력창 */
+.bottom-io {
+  background: #101622;
+  border: 1px solid #233149;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: 0;
+}
+
+.io-guide-banner {
+  font-size: 12px;
+  color: #a9bacf;
+  background: #151e2f;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.feed-log {
+  background: #0b0f17;
+  border: 1px solid #1e2a3f;
+  border-radius: 10px;
+  padding: 8px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.feed-line {
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.feed-line.is-system {
+  color: #7cc4ff;
+  font-weight: 600;
+}
+
+.feed-line.is-word {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.feed-sender {
+  color: #ffd166;
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+.io-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 8px;
+}
+
+.io-input {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid #2e4061;
+  background: #0b0f17;
+  color: #ffffff;
+  padding: 0 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.io-input:focus {
+  border-color: #16c784;
+}
+
+.io-send-btn {
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: #16c784;
+  color: #06140e;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.io-send-btn:hover {
+  background: #22d992;
+}
+
+/* 우측 사이드바: 실시간 등수 + 도움말 / 나가기 */
+.kfw-sidebar {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 0;
+}
+
+.ranking-panel {
+  background: #101622;
+  border: 1px solid #233149;
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.ranking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ranking-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.ranking-sub {
+  font-size: 12px;
+  color: #95a7c2;
+}
+
+.ranking-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.rank-item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #161f30;
+  border: 1px solid #25334d;
+  font-size: 13px;
+}
+
+.rank-item.is-top1 {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+}
+
+.rank-pos {
+  font-weight: 900;
+  color: #9ec5ff;
+}
+
+.rank-item.is-top1 .rank-pos {
+  color: #fbbf24;
+}
+
+.rank-name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-score {
+  font-weight: 800;
+  color: #3be3a1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.side-action-btn {
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #2d3d5c;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.side-action-btn.is-help {
+  background: #1b2840;
+  color: #dbeafe;
+}
+
+.side-action-btn.is-exit {
+  background: #2b1720;
+  border-color: #592638;
+  color: #fda4af;
+}
+
+/* 도움말 모달 */
+.kfw-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.kfw-modal-backdrop.is-open {
+  display: flex;
+}
+
+.kfw-modal-card {
+  width: min(460px, 92vw);
+  background: #141c2b;
+  border: 1px solid #2c3e5e;
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kfw-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kfw-modal-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.kfw-modal-close {
+  background: none;
+  border: none;
+  color: #cbd5e1;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.kfw-modal-body p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d6e2f5;
+}
+
+.kfw-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  html,
+  body.kfw-body {
+    overflow: auto;
+    height: auto;
+  }
+
+  .kfw-shell {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .players-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .players-strip {
+    height: auto;
+  }
+}
